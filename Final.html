@@ -1,0 +1,1443 @@
+<!-- Note :
+   - You can modify the font style and form style to suit your website. 
+   - Code lines with comments Do not remove this code are required for the form to work properly, make sure that you do not remove these lines of code. 
+   - The Mandatory check script can modified as to suit your business needs. 
+   - It is important that you test the modified form before going live.-->
+
+
+
+<html lang='ro'>
+
+    <style>
+
+        /* Tranzitie schimbare margine casute entry */
+        /* Din rosu-roz subtire [ proprietate in .fsm_wf_inp textarea:hover:not(:focus) ]... */
+        /* ...in rosu gros [sub, in @keyframes borderExpand, si in .fsm_wf_inp input:focus] */
+        @keyframes borderExpand 
+        {
+            0% 
+            {
+                box-shadow: inset 0 0 0 0px #ff0000;
+            }
+
+            100%
+            {
+                box-shadow: inset 0 0 0 0.75px #ff0000;
+            }
+        }
+
+        /* Timer pe popup-uri - o bara care va indica cat timp va sta popup-ul pe ecran */
+        @keyframes popupTimer
+        {
+            from
+            {
+                transform: scaleX(1);
+            }
+            to
+            {
+                transform: scaleX(0);
+            }
+        }
+
+        
+        .fsm_wf_inp input,
+        .fsm_wf_inp select,
+        .fsm_wf_inp textarea
+        {
+            transition: box-shadow 0.3s ease-out;
+        }
+
+        .fsm_wf_inp input:focus,
+        .fsm_wf_inp select:focus,
+        .fsm_wf_inp textarea:focus
+        {
+            outline: none;
+            box-shadow: inset 0 0 0 0.75px #ff0000;
+            animation: borderExpand 0.3s ease-out;
+            border-color:#ff0000;
+            border-width:1px;
+        }
+
+        .fsm_wf_inp input:not(:focus),
+        .fsm_wf_inp select:not(:focus),
+        .fsm_wf_inp textarea:not(:focus)
+        {
+            animation: borderRetract 0.3s ease-out;
+        }
+
+
+        *::before, 
+        *::after
+        {
+            box-sizing: border-box;
+        }
+
+        .fsm-webform-body img
+        {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .fsm_wf_btn
+        {
+            min-height: 44px;
+            padding: 10px 16px;
+        }
+
+        /* Proprietati pentru ecrane mici */
+        @media (max-width: 768px)
+        {
+            .fsm-webform-body
+            {
+                max-width: 100%;
+                padding: 16px;
+            }
+
+            .fsm_wf_inp input,
+            .fsm_wf_inp select,
+            .fsm_wf_inp input[type="file"]
+            {
+                max-width: 100%;
+            }
+        }
+
+        /* Setari alternative pentru ecrane si mai mici */
+        @media (max-width: 480px)
+        {
+            .fsm-webform-body
+            {
+                padding: 8px;
+            }
+
+            table, 
+            tbody, 
+            tr, 
+            td
+            {
+                display: block;
+                width: 100%;
+            }
+
+            .fsm_wf_inp input,
+            .fsm_wf_inp select,
+            .fsm_wf_inp textarea
+            {
+                max-width: 100%;
+            }
+        }
+
+
+        html, 
+        body
+        {
+            margin:0;
+            padding:0;
+            height:100%;
+        }
+
+        .fsm_wf_inp
+        {
+            padding:10px;
+        }
+
+        .fsm_wf_inp input,
+        .fsm_wf_inp select,
+        .fsm_wf_inp textarea
+        {
+            background-color:white;
+            border:#D9E3E8 solid 0.5px;
+            padding:8px;
+            width:100%;
+            font-family:Arial;
+            font-size:14px;
+            border-radius: 4px;
+            max-width: 400px;
+        }
+
+        /* Culoare border subtila la hover */
+        .fsm_wf_inp input:hover:not(:focus), 
+        .fsm_wf_inp select:hover:not(:focus),
+        .fsm_wf_inp textarea:hover:not(:focus)
+        {
+            border-color:#ff000046;
+            border-width:1px;
+        }
+
+        .fsm_wf_btn
+        {
+            width: fit-content;    
+            padding:8px 16px 8px 16px;
+            color:var(--btn-color, #FFFFFF);
+            float:right;
+            margin:6px;
+            margin-bottom: 14px;
+            border-radius:5px;
+            /* Modificare - schimbare verde FSM cu rosu Polisea. Cod backup comentat */
+            /* background-color: var(--btn-bg, #089949); */
+            background-color: var(--btn-bg, #B80000);
+            border: 1px solid transparent;
+            transition: 
+                background-color 0.25s ease, 
+                color 0.25s ease, 
+                border-color 0.25s ease;
+        }
+
+        .fsm_wf_btn:hover
+        {
+            /* Ditto. */
+            background-color: var(--btn-hover, #ff001e);
+            color: var(--btn-hover-color, var(--btn-color));
+        }
+
+        .fsm_wf_btns
+        {
+            padding-top:10px;
+            padding-right:5%;
+        }
+
+        .fsm-webform-body
+        {
+            width: 100%;
+            max-width: 900px;
+            margin:auto;
+            /* Daca apar margini pe form (probabil albe), poate modificat padding-ul */
+            padding:30px;
+            display:flex;
+            justify-content:center;
+            min-height:100vh;
+        }
+
+        .fsm_wf_lbl
+        {
+            font-family:Arial;
+            font-size:18px;
+            color:#000000;
+            text-align:Left; 
+            min-width: 112px;
+            padding-right: 40px;
+        }
+
+        .fsm_wf_lbl p
+        {
+            margin:0px !important;
+        }
+
+        .fsm_wf_lbl ol
+        {
+            margin:0px !important;
+        }
+
+        /* Setari popup warning adresa */
+        .top-popup
+        {
+            position: fixed;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ffae00f1;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            z-index: 99999;
+            display:inline-flex;
+            gap:800px;
+            align-items:center;
+            max-width:calc(100%-32px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            backdrop-filter:blur(4px);
+            pointer-events:auto;
+            font-family:Arial, sans-serif;
+            font-size:18px;
+
+            /* Setari tranzitie smooth */
+            opacity:1;
+            transform: translateX(-50%) translateY(0);
+            transition: opacity 200ms ease, transform 200ms ease;
+
+            /* Setari timer */
+            overflow:hidden;
+            --popup-timer-ms: 3250ms;
+        }
+
+        .top-popup[hidden]
+        {
+            display: none;
+        }
+
+        /* Setari popup confirmare trimitere */
+        .confirm-popup
+        {
+            position: fixed;
+            top: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4BB543f1;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            z-index: 99999;
+            display:inline-flex;
+            gap:800px;
+            align-items:center;
+            max-width:calc(100%-32px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            backdrop-filter:blur(4px);
+            pointer-events:auto;
+            font-family:Arial, sans-serif;
+            font-size:18px;
+
+            opacity:1;
+            transform: translateX(-50%) translateY(0);
+            transition: opacity 200ms ease, transform 200ms ease;
+
+            overflow:hidden;
+            --popup-timer-ms: 10000ms;
+        }
+        
+        .confirm-popup[hidden]
+        {
+            display: none;
+        }
+
+        .popup-hidden
+        {
+            opacity:0;
+            transform: translateX(-50%) translateY(-6px);
+            pointer-events:none;
+        }
+
+        .top-popup::after,
+        .confirm-popup::after
+        {
+            content:"";
+            position:absolute;
+            left:0;
+            bottom:0;
+            height:3px;
+            width: 100%;
+            background: rgba(255,255,255,0.75);
+            transform-origin:left;
+            transform:scaleX(1);
+        }
+
+        .top-popup.timer-running::after,
+        .confirm-popup.timer-running::after
+        {
+            animation: popupTimer var(--popup-timer-ms) linear forwards;
+        }
+
+
+        /* Tranzitie smooth la dropdown menu */
+        #EQ_Model, 
+        #EQ_Model_other, 
+        #EQ_Type_other
+        {   
+            display:table-row;
+        }
+
+        #EQ_Model.hidden, 
+        #EQ_Model_other.hidden, 
+        #EQ_Type_other.hidden
+        {
+            opacity:0;
+            pointer-events:none;
+        }
+
+        #EQ_Model .row-collapse, 
+        #EQ_Model_other .row-collapse, 
+        #EQ_Type_other .row-collapse
+        {
+            transition: max-height 0.5s ease, opacity 0.5s ease;
+            max-height: 100px;
+            overflow: hidden;
+            opacity: 1;
+            width:100%;
+        }
+
+        #EQ_Model td, 
+        #EQ_Model_other td, 
+        #EQ_Type_other td
+        {
+            padding-top:0;
+            padding-bottom:0;
+            transition: padding 0.3s ease;
+        }
+
+        #EQ_Model.hidden td, 
+        #EQ_Model_other.hidden td, 
+        #EQ_Type_other.hidden td
+        {
+            padding-top:0;
+            padding-bottom:0;
+        }
+
+        #EQ_Model.hidden .row-collapse, 
+        #EQ_Model_other.hidden .row-collapse, 
+        #EQ_Type_other.hidden .row-collapse
+        {
+            max-height: 0;
+            opacity: 0;
+        }
+
+        #confirmPopup_message,
+        #topPopup_message
+        {
+            white-space:pre-line;
+        }
+
+    </style>
+
+
+    <div id='fsmWebForm' class='fsm-webform-body' >
+        <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+        <META HTTP-EQUIV ='content-type' CONTENT='text/html;charset=UTF-8'>
+
+        <!-- Culoare background in <style> al form-ului -->
+        <form name='FsmRequestForm' id='FsmRequestForm' accept-charset='UTF-8' enctype="multipart/form-data" style="background-color: #C7CCCE ;">
+            <table class='service-form-clean'>
+
+                <!-- Logo, titlu, separator 1 -->
+                <tr>
+                    <td colspan='2'>
+                        <div>
+                            <img src='https://www.polisea.ro/wordpress/wp-content/uploads/2025/09/2_FULL_WIDTH.svg' alt="POLISEA - Shaping Flexible Solutions">
+                        </div>
+                        <div class='fsm_wf_lbl' style='padding-bottom:15px; font-size: 20px;font-weight:bold; border-bottom:2px solid #ddd; padding-top:30px;'>
+                            Solicitare Service - POLISEA S.A.
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Denumire companie -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Company'>Denumire companie<span style='color:red;'>*</span></label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Company' name='Company_Name' required>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Prenume = First Name -->
+                <!-- Nume = Last Name -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Contact_Firstname'>
+                                Prenume<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Contact_Firstname' name='Contact_Firstname' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Contact_Lastname'>
+                                Nume<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Contact_Lastname' name='Contact_Lastname' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <!-- Mail, type=email -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Email'>
+                                Email<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='email' id='Email' name='Email' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <!-- Telefon -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Phone'>
+                                Telefon<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Phone' name='Phone' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <tr>
+                    <td colspan='2'>
+                        <div class='fsm_wf_lbl' 
+                        style='padding-bottom:15px; font-weight:bold; border-bottom:1px solid #ddd; padding-top:15px; font-size:16px'>
+                            --- Locație service ---
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Adresa - intern, "Service_Street_1" -->
+                <!-- Tip textarea pentru un camp mai mare de scriere -->
+                <!-- Grija la identare - textarea este sensibil la ele (tab-uri introduse default in camp) -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Service_Street_1'>
+                                Strada<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <textarea id="Service_Street_1" 
+                                name="Service_Street_1" 
+                                placeholder="Calea Bucuresti, Nr. 137" 
+                                style="width:100%; height:70px; font-family:Arial; font-size:14px; padding:8px; resize:none;"
+                                required></textarea>
+                        </div>
+                    </td>
+                </tr>
+
+<!-- Buton "Gasire Adresa" - un fel de lock-in al adresei introduse, pentru a valida locatia clientului... chiar daca oricine poate da oricand informatii fake... -->
+<!-- &nbsp : patiu gol, pentru a mentine butonul de Gasire adresa in partea dreapta -->
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Service_City'>
+                                Localitate<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Service_City' name='Service_City' required>
+                        </div>
+                    </td>
+                </tr> 
+
+
+<!-- Grija la id/name - trebuie sa fie acelasi ca in FSM -->
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='County__C'>
+                                Judet<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='County__C' name='County__C' required>
+                        </div>
+                    </td>
+                </tr> 
+                
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Service_Country'>
+                                Tara<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id='Service_Country' name='Service_Country' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <tr style="display:none">
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Territory'>Territory [???]<span style='color:red;'>*</span></label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <select id = Territory name= Territory style='font-size:14px'>
+                                <option value=7272000000273147 selected>polisea</option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan='2'>
+                        <div class='fsm_wf_lbl' 
+                        style='padding-bottom:15px; font-weight:bold; border-bottom:1px solid #ddd; padding-top:15px; font-size:16px'>
+                            --- Detalii echipament ---
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Categorie_Echipament__C'>
+                                Categorie echipament<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <select id ='Categorie_Echipament__C' name='Categorie_Echipament__C' required>  
+                                <option 
+                                value="" 
+                                selected>
+                                    (Alegeti o categorie)
+                                </option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr class = 'hidden' id="EQ_Model">
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_lbl'>
+                                <label for='Model_cutter__C'>
+                                    Model echipament<span style='color:red;'>*</span>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_inp'>
+                                <select id='Model_cutter__C' name='Model_cutter__C' required> 
+                                    <option value="" selected>
+                                        (Mai intai alegeti categoria de echipament)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>    
+                    </td>
+                </tr>
+
+                <tr class = 'hidden' id="EQ_Type_other">
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_lbl'>
+                                <label for='FIELD_EQ_Type_other' style="margin: 2px 2px 2px 2px ;">
+                                    Introduceti categoria echipamentului:<span style='color:red;'>*</span>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_inp'>
+                                <input type='text' id='FIELD_EQ_Type_other' name='Categorie_Echipament__C' required>
+                            </div>
+                        </div>    
+                    </td>
+                </tr>
+
+                <tr class = 'hidden' id="EQ_Model_other">
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_lbl'>
+                                <label for="FIELD_EQ_Model_other" style="margin: 2px 2px 2px 2px ;">
+                                    Introduceti modelul echipamentului:<span style='color:red;'>*</span>
+                                </label>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="row-collapse">
+                            <div class='fsm_wf_inp'>
+                                <input type='text' id="FIELD_EQ_Model_other" name='Model_cutter__C' required>
+                            </div>
+                        </div>    
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Serie_Echipament__C'>
+                                Serie echipament<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id = 'Serie_Echipament__C' name = 'Serie_Echipament__C' required>
+                        </div>
+                    </td>
+                </tr> 
+
+                <tr>
+                    <td colspan='2'>
+                        <div class='fsm_wf_lbl' 
+                        style='padding-bottom:15px; font-weight:bold; border-bottom:1px solid #ddd; padding-top:15px; font-size:16px;'>
+                            --- Detalii problema ---
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Tip_Problema__C'>
+                                Tip problema<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <select id ='Tip_Problema__C' name='Tip_Problema__C' style='font-size:14px' required>
+                                <option value='' selected>
+                                    (Alegeti un tip de problema...)
+                                </option>
+                                <option value='mecanica'>
+                                    Mecanica
+                                </option>
+                                <option value='electrica'>
+                                    Electrica
+                                </option>
+                                <option value='vacuum'>
+                                    Vacuum
+                                </option>
+                                <option value='software'>
+                                    Software
+                                </option>
+                                <option value='alta'>
+                                    Alta
+                                </option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Priority'>
+                                Prioritate<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <select id = Priority name= Priority style='font-size:14px' required>
+                                <option value='' selected>
+                                    (Alegeti o prioritate...)
+                                </option>
+                                <option value='Low'>
+                                    Mica
+                                </option>
+                                <option value='Medium'>
+                                    Medie
+                                </option>
+                                <option value='High'>
+                                    Mare
+                                </option>
+                                <option value='Critical'>
+                                    Critica
+                                </option>
+                            </select>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Summary'>
+                                Descriere problema<span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <textarea id='Summary' 
+                                name='Summary' 
+                                wrap = 'soft' 
+                                required 
+                                style="width:100%; height:100px; font-family:Arial; font-size:14px; padding:8px; resize:none;"></textarea>
+                        </div>
+                    </td>
+                </tr>
+
+
+                <tr>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for="Attachments">
+                                Atasamente
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type="file" id="Attachments" name="Attachments" multiple onchange="validateFsmWebformFiles(this)">
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan='2'>
+                        <div class='fsm_wf_lbl' style='font-style:italic; border-bottom:1px solid #ddd; font-size:12px; padding: 0px 0px 10px 20px;'>
+                            Puteti atasa maxim 5 fisiere cu o dimensiune maxima de 10 MB.
+                        </div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td colspan='2'>
+                        <div style='display:flex;'>
+                            <div style='padding-right:8px;'>
+                                <input required type='checkbox' id='Privacy_Policy' name='Privacy_Policy' value='Privacy_Policy'>
+                            </div>
+                            <label class='fsm_wf_lbl' style='max-width:540px;' for='Privacy_Policy'>
+                                Sunt de acord cu 
+                                <a href="https://www.polisea.ro/politica-de-confidentialitate/" style="color:rgb(44,123,298); text-decoration:underline" target="_blank">
+                                    Politica de Confidentialitate si Termenii si Conditiile de Utilizare
+                                </a>.
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr style='display:none'>
+                    <td>
+                        <div class='fsm_wf_lbl'>
+                            <label for='Billing_City'>
+                                Billing City
+                                <span style='color:red;'>*</span>
+                            </label>
+                        </div>
+                    </td>
+                    <td>
+                        <div class='fsm_wf_inp'>
+                            <input type='text' id = 'Billing_City' name = 'Billing_City' required value="0">
+                        </div>
+                    </td>
+                </tr> 
+
+
+            </table>
+
+            <table>
+                <div class = 'fsm_wf_btns'>
+                    <input style='display:none' type='text' id = 'fsmUniqueKey' value='' name = 'fsmUniqueKey'>
+                    <input 
+                        class = 'fsm_wf_btn' 
+                        type = 'submit' 
+                        name = 'Submit' 
+                        value = 'Trimite solicitarea' 
+                        style = '--btn-bg:#B80000; --btn-hover:#ff001e; --btn-color:#FFFFFF'>
+                    <input 
+                        class = 'fsm_wf_btn' 
+                        type = 'button' 
+                        name = 'Reset' 
+                        value = 'Reset' 
+                        style = '--btn-bg:#d6d6d6; --btn-hover:#aaaaaa; --btn-color: #55617A' 
+                        onclick="onResetFsmWebform()">
+                </div>
+            </table>
+        </form>
+
+        <dialog id="confirmModal" style="border: none; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 20px; width: 300px;">
+            <p id="confirmMessage"></p>
+            <div style="display:flex; gap: 10px; justify-content:flex-end;">
+                <button 
+                onclick="document.getElementById('confirmModal').close()" 
+                style="padding: 8px 16px; background:#089949; color:white; border:none; border-radius: 4px; cursor:pointer;">
+                    OK
+                </button>
+            </div>
+        </dialog>
+
+        <dialog id = "privacyDialog" style="width:min(900px, 95vw); max-width:95vw; height:min(900px, 95vw); max-height:80vh;">
+            <div style = "display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <strong>
+                    Politica de Confidentialitate - POLISEA S.A.
+                </strong>
+                <button type = "button" id="privacyCloseTop">
+                    X
+                </button>
+            </div>
+            
+            <iframe src="https://www.polisea.ro/politica-de-confidentialitate/" 
+                style="width:min(900px, 95vw); max-width:95vw; height:min(900px, 95vw); max-height:80vh;">
+            </iframe>
+        </dialog>
+
+
+        <div  id="topPopup" class="top-popup" role="status" aria-live="polite" hidden>
+            <span id="topPopup_message">Verificati corectitudinea adresei inainte de a trimite solicitarea.</span>
+        </div>
+
+        <table id="confirmPopup" class="confirm-popup" role="status" aria-live="polite" hidden>
+            <tr>
+                <td style="padding-bottom:10px">
+                    <div>
+                        <span id="confirmPopup_message">
+                            Formularul a fost trimis cu succes!
+                            <br>
+                            Un inginer Polisea va va contacta in cel mai scurt timp posibil.
+                        </span>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td style="text-align:center; padding-top:10px">
+                    <button id="forum_redo" class="fsm_wf_btn" style="float:none; display:inline-block;" onclick="reset_retain()">
+                        Trimiteti alt formular
+                    </button>
+                </td>       
+            </tr>
+        </table>
+    </div>
+
+
+    <Script>
+
+            /* Variabile */
+        
+            /* Variabile debug - activeaza output-uri, ar trebui scoase (sau cel putin setate 0/false) in live */
+        // Debug categorii - daca este activ, va emite alerte dupa case-ul in care intra (nici o categorie, o categorie, ALTA categorie)
+        var DEBUG_Cat   = 0;
+        // Degub input - autofill valori (pentru a reduce timpul de testare)
+        var DEBUG_Input = 0;
+        if(DEBUG_Input)
+        {
+            document.getElementById('Company').value                    = 'TEST_Companie';
+            document.getElementById('Contact_Firstname').value          = 'TEST_Prenume';
+            document.getElementById('Contact_Lastname').value           = 'Nume';
+            document.getElementById('Email').value                      = 'mail@exemplu.ro';
+            document.getElementById('Phone').value                      = '0123456789';
+            
+            document.getElementById('Service_Street_1').value           = 'Calea Bucuresti';
+            document.getElementById('Service_City').value               = 'Craiova';
+            document.getElementById('County__C').value                  = 'Dolj';
+            document.getElementById('Service_Country').value            = 'Romania';
+
+            document.getElementById('Serie_Echipament__C').value        = '12345';
+
+            document.getElementById('Tip_Problema__C').value            = 'electrica';
+            document.getElementById('Priority').value                   = 'Medium';
+            
+            document.getElementById('Summary').value                    = 'Descriere problema...';
+        }
+        // Debug API - emite o alerta daca o locatie a fost sau nu gasita in baza datelor oferite (strada, oras etc.)
+        var DEBUG_API   = 0;
+
+            /* ID-uri campuri/input-uri */
+        const POPUP_Top             = document.getElementById("topPopup");
+        const POPUP_Top_msg         = document.getElementById("topPopup_message");
+        const POPUP_Confirm         = document.getElementById("confirmPopup");
+        const POPUP_Confirm_msg     = document.getElementById("confirmPopup_message");
+const ID_Country = document.getElementById("Service_Country");
+        const ID_Street             = document.getElementById("Service_Street_1");
+
+        var LIST_EQ_Type            = document.getElementById("Categorie_Echipament__C");
+        const ID_EQ_Type_other      = document.getElementById("EQ_Type_other");
+        const FIELD_EQ_Type_other   = document.getElementById("FIELD_EQ_Type_other");
+
+        var LIST_EQ_Model           = document.getElementById("Model_cutter__C");
+        const ID_EQ_Model           = document.getElementById("EQ_Model");
+        const ID_EQ_Model_other     = document.getElementById("EQ_Model_other");
+        const FIELD_EQ_Model_other  = document.getElementById("FIELD_EQ_Model_other");
+
+        var checkbox_GDPR           = document.getElementById("Privacy_Policy");
+        const warning               = document.getElementById("Check_Address");
+
+        const BTN_Redo              = document.getElementById("forum_redo");
+
+        const redirect_link          = "https://www.polisea.ro/";
+
+
+            /* Variabile globale */
+        // Flag pentru verificare locatie - daca o locatie nu este gasita va fi declansat. Se va reseta la un submit cu success.
+        var location_check = false;
+        // Flag pentru GDPR [WIP] - va fi folosit ca un flag pentru a confirma daca politica a fost citita
+        var read_GDPR = false;
+
+        // Lista categorii + modele echipamente, PLUS optiune "alt model"
+var EQ_List = 
+        {
+            "Cutter":
+            [
+                "Atria",
+                "iSeaCut (toate modelele)",
+                "Gerber DCS 3500/2500", 
+                "Gerber GT 3250",
+                "Gerber GT 5250", 
+                "Gerber GT 7250", 
+                "Gerber GTxL",
+                "Multi Ply Cutter S3200",
+                "Multi Ply Cutter S5200",
+                "Gerber XLc 7000",
+                "Single Ply Cutter Z1",  // Gerber
+                "Gerber Z7",   
+                "Paragon Lx",
+                "Paragon Vx/Hx",
+                    "Alt model"
+            ],
+            "Plotter":
+            [
+                "MP+",
+                "SP120",
+                "SP150",
+                "SP200",
+                "TKT TDOT 180",
+                "XLp",
+                    "Alt model"
+            ],
+            "Spreader":
+            [
+                "Eastman Blue jay",
+                "Eastman SLS 3",
+                "Gerber XLs50",
+                "Gerber XLs125",
+				"250S",
+				"SY101",
+                    "Alt model"
+            ],
+            "Laser":
+            [
+				"Gbos",
+                    "Alt model"
+            ],
+            "Alta categorie":""
+        }
+
+            /* Functii */
+
+        // La incarcarea paginii
+        window.onload = function()
+        {
+            for (var cat in EQ_List)
+            {
+                LIST_EQ_Type.options[LIST_EQ_Type.options.length] = new Option(cat,cat);
+            }
+        }
+
+        // Functie check atasamente
+        function validateFsmWebformFiles(input) 
+        {
+            const maxFiles = 5;
+            const maxSize = 10 * 1024 * 1024;
+            const files = input.files;
+
+            if (files.length > maxFiles) 
+            {
+                alert("Puteti incarca maxim "+maxFiles+" fisiere.");
+                input.value = ""; // Reset file input
+                return;
+            }
+
+            for (let i = 0; i < files.length; i++) 
+            {
+                if (files[i].size > maxSize) 
+                {
+                    alert("Fisierul "+files[i].name+" depaseste limita de 10MB.");
+                    input.value = ""; // Reset file input
+                    return;
+                }
+            }
+        }
+
+        // Functie resetare form
+        function onResetFsmWebform()
+        {
+            let fsmform = document.getElementById('FsmRequestForm');
+            fsmform.reset();
+        }
+
+        // Functie mesaj confirmare
+        function showConfirmation(message)
+        {
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmModal').showModal();
+        }
+
+        POPUP_Top.addEventListener("click", hideTopPopup);
+
+        function showTopPopup(message, timeoutMs = 3250) 
+        {
+            startPopupTimer(POPUP_Top, timeoutMs);
+            POPUP_Top_msg.textContent = message;
+            POPUP_Top.removeAttribute("hidden");
+            POPUP_Top.classList.add("popup-hidden");
+            requestAnimationFrame(() => POPUP_Top.classList.remove("popup-hidden"));
+            clearTimeout(POPUP_Top.timer_w);
+            POPUP_Top.timer_w = setTimeout(hideTopPopup, timeoutMs);
+        }
+
+        function hideTopPopup()
+        {
+            POPUP_Top.classList.add("popup-hidden");
+            clearTimeout(POPUP_Top.timer_w);
+            POPUP_Top.addEventListener("transitionend", () => 
+            {
+                POPUP_Top.hidden = true;
+            }, { once: true });
+        }
+
+        function showConfirmPopup(message, timeoutMs = 10000)
+        {
+            startPopupTimer(POPUP_Confirm, timeoutMs);
+            POPUP_Confirm_msg.textContent = message;
+            POPUP_Confirm.removeAttribute("hidden");
+            POPUP_Confirm.classList.add("popup-hidden");
+            requestAnimationFrame(() => POPUP_Confirm.classList.remove("popup-hidden"));
+            clearTimeout(POPUP_Confirm.timer_c); 
+            POPUP_Confirm.timer_c = setTimeout(() => hideConfirmPopup(true), timeoutMs);
+
+
+            BTN_Redo.addEventListener("click", () => 
+            {
+                clearTimeout(POPUP_Confirm.timer_c);
+                hideConfirmPopup(false);
+                redo_form();
+            }, { once: true });
+
+
+        }
+
+        function hideConfirmPopup(redirect)
+        {
+            POPUP_Confirm.classList.add("popup-hidden");
+            clearTimeout(POPUP_Confirm.timer_c);
+            POPUP_Confirm.addEventListener("transitionend", () => 
+            {
+                POPUP_Confirm.hidden = true;
+            }, { once: true }); 
+            if(redirect == true)
+            {
+                window.location.assign(redirect_link);
+            }
+        }
+
+            /* Watchere - functii apelate cand o actiune are loc (click al unui buton, schimbare de valoare etc.) */
+
+        // Watcher SUBMIT
+        document.getElementById("fsmWebForm").addEventListener("submit", async function(event) 
+        {
+            event.preventDefault(); // Prevent the default form submission
+
+            const formData = new FormData(event.target);
+            var form = document.getElementById('FsmRequestForm');
+            var inputEles = form.getElementsByTagName("input");
+            
+            for(let i=0;i<inputEles.length;i++)
+            {
+                var ele = inputEles[i];
+                if(ele.required && ele.value.trim() == '' && ele.labels[0])
+                {
+                    alert('Introduceti o valoare valida pentru '+ele.labels[0].textContent.slice(0, -1));
+                    return;
+                }
+            }
+
+            var selectEles = form.getElementsByTagName("select");
+            for(let i=0;i<selectEles.length;i++)
+            {
+                var ele = selectEles[i];
+                if(ele.value == '-None-')
+                {
+                    if(ele.required && ele.labels[0])
+                    {
+                        alert('Introduceti o valoare valida pentru '+ele.labels[0].textContent.slice(0, -1));
+                        return;
+                    }
+                    else
+                    {
+                        formData.set(ele.id,'')
+                    }
+                }
+            }
+            var multiSelectEles = form.querySelectorAll("select[multiple]");
+            for(let i=0;i<multiSelectEles.length;i++)
+            {
+                var ele = selectEles[i];
+                var value = Array.from(ele.selectedOptions).map(option => option.value).join(";");
+                formData.delete(ele.name);
+                formData.set(ele.name,value);
+            }
+
+            var emailFld = form.querySelectorAll('[type=email]');
+            for (let i = 0; i < emailFld.length; i++)
+            {
+                var emailVal = emailFld[i].value;
+                if((emailVal=='')||(emailVal==null))
+                {
+                    continue;
+                }
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if(!emailRegex.test(emailVal))
+                {
+                    alert('Introduceti o adresa de email valida.');
+                    return false;
+                }
+            }
+
+            formData.set('timeZoneOffset',new Date().getTimezoneOffset());
+            if(window && window.location && window.location.href)
+            {
+                formData.set('locationUrl',window.location.href);
+            }
+
+            if(await location_api() == 1)
+            {
+                showTopPopup("Verificati corectitudinea adresei inainte de a trimite solicitarea.", 3250);    
+                return;
+            }
+            
+            formData.delete('Categorie_Echipament__C');
+            if(!ID_EQ_Type_other.classList.contains('hidden')) 
+            {
+                formData.set('Categorie_Echipament__C', FIELD_EQ_Type_other.value.trim());
+            }
+            else
+            {
+                formData.set('Categorie_Echipament__C', LIST_EQ_Type.value);
+            }
+
+            formData.delete('Model_cutter__C');
+            if(!ID_EQ_Model_other.classList.contains('hidden'))
+            {
+                formData.set('Model_cutter__C', FIELD_EQ_Model_other.value.trim());
+            } 
+            else
+            {
+                formData.set('Model_cutter__C', LIST_EQ_Model.value);
+            }
+            
+            form.getElementsByClassName("fsm_wf_btn").Submit.disabled=true;
+
+            const mockSuccess = true; // Confirmare dummy
+            setTimeout(() =>
+            {
+                form.getElementsByClassName("fsm_wf_btn").Submit.disabled=false;
+                if(mockSuccess)
+                {
+                    showConfirmPopup("Formularul a fost trimis cu succes!\nUn inginer Polisea vă va contacta în cel mai scurt timp posibil.", 10000);
+
+                }
+                else
+                {
+                    alert("Cererea nu a putut fi trimisa.");
+                }
+            }, 300);
+        });
+        
+        // Watcher CATEGORIE
+        LIST_EQ_Type.addEventListener("change", function()
+        {
+            switch(this.value)
+            {
+                case "":  // (Alegeti o categorie)
+                {
+                    if(DEBUG_Cat) alert("Case = empty");
+                    
+                    ID_EQ_Type_other.classList.add("hidden");
+                    ID_EQ_Model.classList.add("hidden");
+                    ID_EQ_Model_other.classList.add("hidden");
+
+                    LIST_EQ_Model.value = "";
+
+                    LIST_EQ_Type.setAttribute("required", true);
+
+                    FIELD_EQ_Model_other.removeAttribute("required");
+                    FIELD_EQ_Type_other.removeAttribute("required");
+
+                    return;
+                }
+                case "Alta categorie": // Alta categorie
+                {
+                    if(DEBUG_Cat) alert("Case = alta categorie");
+
+                    ID_EQ_Model.classList.add("hidden");
+
+                    ID_EQ_Model_other.classList.remove("hidden");
+                    ID_EQ_Type_other.classList.remove("hidden");
+
+                    LIST_EQ_Model.value = "";
+
+                    LIST_EQ_Model.removeAttribute("required");
+
+                    FIELD_EQ_Type_other.setAttribute("required", true);
+                    FIELD_EQ_Model_other.setAttribute("required", true);
+                    return;
+                }
+                default: // O categorie predefinita
+                {
+                    if(DEBUG_Cat) alert("Case = not_empty");
+
+                    LIST_EQ_Model.length = 0;
+                    
+                    ID_EQ_Model.classList.remove("hidden");
+                    ID_EQ_Model_other.classList.add("hidden");
+                    ID_EQ_Type_other.classList.add("hidden");
+
+                    FIELD_EQ_Model_other.removeAttribute("required");
+                    FIELD_EQ_Type_other.removeAttribute("required");
+
+                    ID_EQ_Type_other.removeAttribute("required");
+                    ID_EQ_Model_other.removeAttribute("required");
+
+                    LIST_EQ_Model.setAttribute("required", true);
+
+                    LIST_EQ_Model.options[0] = new Option("(Alegeti modelul echipamentului)", "");
+
+                    const models = EQ_List[this.value];
+
+                    for (var i = 0; i < models.length; i++)
+                    {
+                        LIST_EQ_Model.options[LIST_EQ_Model.options.length] = new Option(models[i], models[i]);
+                    }
+
+                    return;
+                }
+            }
+        });
+
+        // Watcher MODEL
+        LIST_EQ_Model.addEventListener("change", function()
+        {
+            switch(this.value)
+            {
+                case("Alt model"):
+                {
+                    if(DEBUG_Cat) alert("Case = alt model");
+                    ID_EQ_Model_other.classList.remove("hidden");
+
+                    FIELD_EQ_Model_other.setAttribute("required", true);
+                    FIELD_EQ_Type_other.removeAttribute("required");
+
+                    return;
+                }
+                case(""):
+                {
+                    if(DEBUG_Cat) alert("Case = empty");
+
+                    ID_EQ_Model_other.classList.add("hidden");
+
+                    ID_EQ_Model_other.removeAttribute("required");
+                    return;
+                }
+                default:
+                {
+                    ID_EQ_Model_other.classList.add("hidden");
+
+                    ID_EQ_Model_other.removeAttribute("required");
+
+                    ID_EQ_Type_other.removeAttribute("required");
+
+                    FIELD_EQ_Model_other.removeAttribute("required");
+                    FIELD_EQ_Type_other.removeAttribute("required");
+                    return;
+                }
+            }
+        });
+
+        
+            /* Functii misc */
+
+        // Apelare API locatie
+        async function location_api()
+        {
+            if(location_check == 1)
+            {
+                return 0;
+            }
+
+            var country = document.getElementById('Service_Country').value.trim();
+            var region = document.getElementById('County__C').value.trim();
+            var city = document.getElementById('Service_City').value.trim();
+            var street = document.getElementById('Service_Street_1').value.trim();
+
+            var response = await fetch(`https://nominatim.openstreetmap.org/search?street=${encodeURIComponent(street)}&city=${encodeURIComponent(city)}&county=${encodeURIComponent(region)}&country=${encodeURIComponent(country)}&format=jsonv2`)
+
+            var data = await response.json();
+            
+            if(data && data.length > 0)
+            {
+                if(DEBUG_API)
+                {
+                    ID_Street.textContent = data[0].display_name;
+                    alert("Found location: " + data[0].display_name);
+                }
+                location_check = 0;
+                return 0;
+
+            }
+            else
+            {
+                if(DEBUG_API)
+                {
+                    alert("No results found for the given location.");
+                }
+                location_check = 1;
+                return 1;
+            }
+        }
+
+        function redo_form()
+        {
+            var temp_company = document.getElementById('Company').value.trim();
+            var temp_firstname = document.getElementById('Contact_Firstname').value.trim();
+            var temp_lastname = document.getElementById('Contact_Lastname').value.trim();
+            var temp_email = document.getElementById('Email').value.trim();
+            var phone = document.getElementById('Phone').value.trim();
+            var temp_street = document.getElementById('Service_Street_1').value.trim();
+            var temp_city = document.getElementById('Service_City').value.trim();
+            var temp_region = document.getElementById('County__C').value.trim();
+            var temp_country = document.getElementById('Service_Country').value.trim();
+
+            onResetFsmWebform();
+
+            document.getElementById('Company').value = temp_company;
+            document.getElementById('Contact_Firstname').value = temp_firstname;
+            document.getElementById('Contact_Lastname').value = temp_lastname;
+            document.getElementById('Email').value = temp_email;
+            document.getElementById('Phone').value = phone;
+            document.getElementById('Service_Street_1').value = temp_street;
+            document.getElementById('Service_City').value = temp_city;
+            document.getElementById('County__C').value = temp_region;
+            document.getElementById('Service_Country').value = temp_country;
+
+            LIST_EQ_Type.dispatchEvent(new Event('change'));
+            LIST_EQ_Model.dispatchEvent(new Event('change'));
+
+            location_check = false;
+
+        }
+        
+        function startPopupTimer(popupEl, timeoutMs)
+        {
+            popupEl.style.setProperty('--popup-timer-ms', `${timeoutMs}ms`);
+            popupEl.classList.remove("timer-running");
+            void popupEl.offsetWidth;
+            popupEl.classList.add("timer-running");
+        }
+
+    </Script>
+
+</html>
